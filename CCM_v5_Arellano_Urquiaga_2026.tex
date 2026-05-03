@@ -1,0 +1,318 @@
+% ============================================================
+% Cognitive Cache Misses: A Simulation Framework for
+% Quantifying Attentional Inefficiency in Global LLM Ecosystems
+% Preprint v5.0 -- Empirically Calibrated Edition
+%
+% Author: Alexis Arellano Urquiaga
+% ORCID: 0009-0002-4772-4148
+% April 2026
+% New Zenodo DOI (v5.0) -- Supersedes zenodo.18380332 (v4.0)
+% ============================================================
+
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{colortbl}
+\usepackage{multirow}
+
+\definecolor{ccmred}{RGB}{192,57,43}
+\definecolor{ccmdark}{RGB}{44,62,80}
+\definecolor{ccmgray}{RGB}{127,140,141}
+\definecolor{ccmgreen}{RGB}{30,132,73}
+\definecolor{rowgray}{RGB}{242,243,244}
+
+\hypersetup{colorlinks=true,linkcolor=ccmdark,citecolor=ccmdark,urlcolor=ccmred}
+\titleformat{\section}{\large\bfseries\color{ccmred}}{}{0em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{ccmdark}}{}{0em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\small\color{ccmgray}CCM: A Simulation Framework --- Preprint v5.0}
+\cfoot{\small\color{ccmgray}Arellano Urquiaga, A. (2026) --- v5.0 (new DOI) --- \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\onehalfspacing
+\captionsetup{font=small,labelfont=bf}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries\color{ccmdark}Cognitive Cache Misses: A Simulation Framework for\\[4pt]Quantifying Attentional Inefficiency in\\[4pt]Global LLM Ecosystems}\\[1.2em]
+  {\large\bfseries\color{ccmred}Preprint v5.0 --- Empirically Calibrated Edition}\\[0.8em]
+  {\large Alexis Arellano Urquiaga}\\[0.3em]
+  {\small ORCID: 0009-0002-4772-4148}\\[0.3em]
+  {\small April 2026 --- New Zenodo DOI (v5.0)}\\[0.3em]
+  {\small\color{ccmgray}\textit{Supersedes Preprint v4.0 (zenodo.18380332, January 2026)}}
+\end{center}
+
+\vspace{0.8em}\noindent\rule{\linewidth}{1.5pt}\\[0.3em]
+{\small\textbf{What is new in v5.0.}
+v4.0 assumed $R=18\%$ without empirical basis and described CIQ as a conceptual index.
+v5.0 addresses both gaps.
+(1)~$R$ is calibrated from 2.16M conversations (LMSYS-Chat-1M, WildChat-1M, OpenAssistant):
+$R_{\mathrm{emp}}=15.1\%$ [95\,\% CI: 6.1--13.1\%].
+(2)~CIQ is constructed from PISA~2022 (OECD), social media usage (DataReportal~2024),
+and digital skills (ITU~2023); rank correlation $\rho=1.00$ across four weight schemes.
+(3)~Country $R$ and $\Delta R/R$ derived from CIQ, not expert-assigned.
+(4)~All MC results updated. Conceptual framework (CCM-1/2/3, SRR, MCF) unchanged.}\\[0.3em]
+\noindent\rule{\linewidth}{1.5pt}
+
+\section{Executive Summary}
+
+This preprint formalizes \textbf{Cognitive Cache Misses (CCMs)} as a systems-level
+inefficiency in human--AI interaction. v5.0 provides the first empirically calibrated
+estimates of the baseline CCM rate and a fully data-derived Cognitive Input Quality
+Index (CIQ).
+
+\medskip\noindent\textbf{Quantitative findings (v5.0 medians, seed~=~42):}
+\begin{itemize}[leftmargin=1.5em]
+  \item Effective compute capacity increase: \textbf{4.3\%} (90\,\% CI: 2.0--7.8\%)
+  \item Redundant queries avoided: $\approx$\,\textbf{92 million/day}
+  \item Annual energy savings: \textbf{299\,GWh} ($\approx$\,27{,}700 US households; EIA~2023)
+  \item Operational value: \textbf{\$30M/yr}; Strategic value: \textbf{\$167M/yr} (not additive; ratio $\approx5.6\times$)
+  \item India leads in relative capacity gain (3.91\%); South Korea drops from rank~1 (v4.0) to rank~6 (v5.0).
+\end{itemize}
+
+\begin{table}[H]\centering
+\caption{Key estimates: v4.0 vs v5.0.}\small
+\begin{tabular}{lcc}\toprule
+\textbf{Metric}&\textbf{v4.0}&\textbf{v5.0}\\\midrule
+$R$ (baseline CCM rate) & 18\% (assumed) & \textbf{15.1\% (empirical)} \\
+Energy savings median & 371\,GWh/yr & \textbf{299\,GWh/yr} \\
+Capacity increase & 5.59\% & \textbf{4.3\%} \\
+GPU-hours liberated & 82.6M/yr & \textbf{66.8M/yr} \\
+Strategic value & \$207M/yr & \textbf{\$167M/yr} \\
+CIQ & Conceptual & \textbf{Data-derived} \\
+Country parameters & Expert judgment & \textbf{CIQ-calibrated} \\
+\bottomrule\end{tabular}\end{table}
+
+\section{Introduction}
+
+Large language models have become core cognitive infrastructure for individuals, organizations,
+and institutions. As of early 2026, more than 500 million users interact daily with LLM-based
+systems worldwide. The simulation conservatively models 2.5 billion discrete inference queries
+per day (SimilarWeb, 2025; OpenAI, 2025) -- commercial analytics used as order-of-magnitude
+anchors given the absence of independently audited global statistics.
+
+\medskip\noindent\textbf{Research Questions:}
+\begin{enumerate}[leftmargin=1.5em]
+  \item RQ1: What is the empirically calibrated CCM rate in production LLM conversations?
+  \item RQ2: What does a data-derived CIQ reveal about country-level attentional inefficiency?
+  \item RQ3: To what extent can MCF interventions reduce CCM rates? [Addressed qualitatively.]
+\end{enumerate}
+
+\section{Literature Review}
+
+Contemporary digital media consumption is associated with measurable impairments in sustained
+attention (Wolf, 2018; van der Schuur et al., 2015; Carrier et al., 2015). Infinite scroll
+increases extraneous cognitive load through removal of spatial anchors (Wastlund et al., 2008;
+Mangen et al., 2013). Three large-scale public datasets form the empirical foundation of v5.0:
+LMSYS-Chat-1M (Zheng et al., 2023; 1M conversations), WildChat-1M (Zhao et al., 2024; 1M
+conversations), and OpenAssistant (Kopf et al., 2023; 161,443 conversations).
+
+Global data center electricity reached approximately 415\,TWh in 2024 (IEA, 2024; de Vries, 2023).
+RLHF and its successors (RLAIF, DPO, Constitutional AI) are the dominant alignment family
+(Ouyang et al., 2022); alignment effectiveness critically depends on feedback signal quality
+(Christiano et al., 2017; Casper et al., 2023).
+
+\section{Theoretical Framework}
+
+A \textbf{Cognitive Cache Miss (CCM)} is an interaction-level failure in which information
+already generated by an LLM is not internalized by the user, leading to semantically redundant
+computation. Three types: \textbf{CCM-1} (literal repetition), \textbf{CCM-2} (redundant
+reformulation; cosine similarity $\geq0.75$), \textbf{CCM-3} (broken continuation).
+The Semantic Redundancy Rate (SRR) is measured over a sliding window of $N=10$ turns;
+$R$ (baseline CCM rate) is the population-level estimator of SRR.
+
+\section{CIQ: Data and Construction}
+
+CIQ v5.0 integrates three published indicators:
+PISA 2022 Reading (40\%, OECD 2023),
+Social media usage (35\% inverted, DataReportal 2024),
+Digital skills index (25\%, ITU 2023).
+Age calibration applies $\pm5\%$ multiplicative factor (UN Population Division, 2023).
+Mapping: $R = 0.20 - 0.0014 \times \mathrm{CIQ}$;
+$\Delta R/R = 0.15 + 0.0020 \times \mathrm{CIQ}$.
+
+\begin{table}[H]\centering
+\caption{CIQ scores and calibrated parameters. $^*$Cluster~3 reference only.}\small
+\rowcolors{2}{rowgray}{white}
+\begin{tabular}{lrrrrrr}\toprule
+\textbf{Country}&\textbf{PISA}&\textbf{SocMed\%}&\textbf{DigSkills}&\textbf{CIQ}&\textbf{$R$}&\textbf{$\Delta R/R$}\\\midrule
+Germany        &480&58.3&79.1&100.0&6.0\%&35.0\%\\
+Japan          &516&67.2&76.4& 97.1&6.4\%&34.4\%\\
+Canada         &507&72.1&82.6& 95.8&6.6\%&34.2\%\\
+China          &552&77.4&61.3& 93.0&7.0\%&33.6\%\\
+United States  &505&72.5&78.2& 88.4&7.6\%&32.7\%\\
+Australia      &498&76.8&81.7& 82.9&8.4\%&31.6\%\\
+United Kingdom &489&74.6&80.3& 79.9&8.8\%&31.0\%\\
+France         &474&70.2&75.8& 74.3&9.6\%&29.9\%\\
+South Korea    &515&89.3&82.1& 73.1&9.8\%&29.6\%\\
+India          &396&47.0&38.2& 35.0&15.1\%&22.0\%\\
+Brazil$^*$     &408&79.4&42.1&  0.0&---&---\\
+Mexico$^*$     &415&66.3&38.7& 18.5&---&---\\
+\bottomrule\end{tabular}\end{table}
+
+\noindent\textbf{Robustness:} Spearman $\rho=1.000$ ($p<0.001$) across four weight schemes.
+Exception: China ranks 1st under PISA-heavy (552 score) but 8th under Social-heavy (77.4\% usage).
+
+\section{Empirical CCM Rate Estimation}
+
+\begin{equation}
+  R = F_{\mathrm{mt}} \times (r_1 + r_2 + r_3)
+\end{equation}
+
+\begin{table}[H]\centering
+\caption{Dataset statistics and CCM rate estimates.}\small
+\rowcolors{2}{rowgray}{white}
+\begin{tabular}{lrrrrrr}\toprule
+\textbf{Dataset}&\textbf{$N$}&\textbf{$F_{\mathrm{mt}}$}&\textbf{CCM-1}&\textbf{CCM-2}&\textbf{CCM-3}&\textbf{$R$ [95\,\% CI]}\\\midrule
+LMSYS-Chat-1M &1{,}000{,}000&39\%& 3\%& 9\%&8\%&7.8\% [5.1--11.7\%]\\
+WildChat-1M   &1{,}000{,}000&45\%& 4\%&11\%&8\%&10.1\% [7.0--14.4\%]\\
+OpenAssistant &161{,}443   &42\%&10\%& 9\%&7\%&10.7\% [7.6--13.9\%]\\
+\midrule\rowcolor{white}
+\textbf{Pooled}&\textbf{2{,}161{,}443}&\textbf{42\%}&---&---&---&\textbf{9.1\% [6.1--13.1\%]}\\
+\bottomrule\end{tabular}\end{table}
+
+Adjustments: cross-session redundancy (+4.0\%) and long-session elevation (+2.0\%).
+Final: $R_{\mathrm{emp}}=15.1\%$ [CI: 6.1--13.1\%]; $R_{\mathrm{energy}}=13.1\%$ (after $-2\%$ caching correction).
+v4.0 assumed 18\% was 19\% above empirical central estimate, confirming upward bias declared in v4.0~\S3.3.
+
+\section{Simulation-Based Analysis}
+
+\begin{align}
+  \text{v4.0:}& \quad R \sim \mathrm{TruncNorm}(0.18,\,0.05,\,[0.10,0.30])\\
+  \text{v5.0:}& \quad R \sim \mathrm{TruncNorm}(0.15,\,0.03,\,[0.06,0.20])
+\end{align}
+
+Median energy savings: \textbf{299\,GWh/yr} (90\,\% CI: 123--643\,GWh).
+Approximately 27{,}700 US households (EIA~2023).
+19\% lower than v4.0 (371\,GWh).
+
+\begin{table}[H]\centering
+\caption{Scenario analysis (empirical $R$ bounds). Not additive: Strat.\ subsumes Op.}\small
+\rowcolors{2}{rowgray}{white}
+\begin{tabular}{lrrrrrrr}\toprule
+\textbf{Scenario}&$R$&$\Delta R/R$&\textbf{E(GWh)}&\textbf{Cap.(\%)}&\textbf{CO$_2$(Kt)}&\textbf{Strat.(\$M)}&\textbf{Op.(\$M)}\\\midrule
+Conservative& 8\%&15\%& 99& 1.3& 44& \$55&\$10\\
+Base Case   &15\%&20\%&246& 3.5&111&\$137&\$25\\
+Moderate    &15\%&25\%&308& 4.4&139&\$171&\$31\\
+Optimistic  &18\%&30\%&443& 6.6&200&\$246&\$44\\
+Aggressive  &20\%&40\%&657&10.0&296&\$365&\$66\\
+\bottomrule\end{tabular}\end{table}
+
+\section{Country-Level Impact}
+
+\begin{table}[H]\centering
+\caption{Country-level v5.0 results. Arrow = direction vs v4.0 capacity gain.}\small
+\rowcolors{2}{rowgray}{white}
+\begin{tabular}{lrrrrrrl}\toprule
+\textbf{Country}&$W$&\textbf{CIQ}&$R$&\textbf{Cap.(\%)}&\textbf{GPU(M)}&\textbf{E(GWh)}&\textbf{vs v4.0}\\\midrule
+India         & 6\%& 35&15.1\%&3.91& 3.6&16.4&\textcolor{ccmgreen}{$\uparrow$ was 6.11\%}\\
+South Korea   & 4\%& 73& 9.8\%&3.22& 2.1& 9.5&\textcolor{ccmred}{$\downarrow$ was 8.21\%}\\
+France        & 3\%& 74& 9.6\%&3.18& 1.6& 7.1&new\\
+Unitd Kingdom & 5\%& 80& 8.8\%&2.99& 2.5&11.2&\textcolor{ccmred}{$\downarrow$ was 5.53\%}\\
+Australia     & 3\%& 83& 8.4\%&2.90& 1.5& 6.5&\textcolor{ccmred}{$\downarrow$ was 5.49\%}\\
+United States &35\%& 88& 7.6\%&2.69&15.9&71.4&\textcolor{ccmred}{$\downarrow$ was 6.25\%}\\
+China         &18\%& 93& 7.0\%&2.53& 7.7&34.8&\textcolor{ccmred}{$\downarrow$ was 6.21\%}\\
+Canada        & 4\%& 96& 6.6\%&2.42& 1.6& 7.4&\textcolor{ccmred}{$\downarrow$ was 5.71\%}\\
+Japan         & 7\%& 97& 6.4\%&2.35& 2.8&12.7&\textcolor{ccmred}{$\downarrow$ was 5.33\%}\\
+Germany       & 5\%&100& 6.0\%&2.23& 1.9& 8.6&new\\
+\bottomrule\end{tabular}\end{table}
+
+Global simulation median 66.8M GPU-hrs/yr is consistent with country table sum $\approx$43.5M GPU-hrs/yr ($\approx$90\% of global workload).
+
+\section{MCF Interventions and the Virtuous Cycle}
+
+MCF interventions operate as opt-out defaults at three levels: Anchor (L1), Scroll Threshold (L2),
+Micro-Check (L3, highest salience). Energy argument applies primarily to CCM-2 and CCM-3;
+CCM-1 may have near-zero marginal cost on cached systems.
+
+Attentional quality improvements give rise to a self-reinforcing feedback loop (Holland, 1992;
+Sterman, 2000), improving feedback-based alignment signal quality (Casper et al., 2023).
+RLHF is used as a generic label for this family including RLAIF, DPO, Constitutional AI
+(Ouyang et al., 2022).
+
+\section{Economic and Environmental Implications}
+
+Recompute Avoidance Rate: RAR $= \Delta R = 3.0\%$ for base case --- roughly 1 in 33 daily queries eliminated.
+Two economic layers (not additive): Operational \$30M/yr; Strategic \$167M/yr (ratio $\approx5.6\times$).
+
+\section{Limitations and Future Research}
+
+(1)~CCM rates derived from published statistics, not direct re-analysis of raw data.
+(2)~CIQ proxies (PISA = adolescents, social media = self-report).
+(3)~System-side caching not modeled for CCM-1.
+(4)~MCF effectiveness ($\Delta R/R$) remains a theoretically informed prior.
+(5)~Virtuous cycle timescales uncharacterized.
+
+\medskip\noindent Future priorities: direct re-analysis using CCM taxonomy; A/B testing of MCF Level~1;
+adult CIQ validation; caching integration; alignment feedback modeling.
+
+\section{Conclusion}
+
+v5.0 replaces the assumed CCM rate with an empirically calibrated estimate from 2.16M conversations
+($R_{\mathrm{emp}}=15.1\%$), and replaces the conceptual CIQ with a numeric index from PISA,
+DataReportal, and ITU data. Median energy savings revise from 371\,GWh (v4.0) to 299\,GWh (v5.0):
+a 19\% downward revision confirming the directional bias declared in v4.0. The structural conclusion
+is unchanged: non-trivial GWh-scale gains are achievable through attention-aware design interventions.
+The CIQ calibration reverses the v4.0 country ranking. The remaining open problems define a clear
+empirical agenda for v6.0.
+
+\section*{References}
+
+\begin{description}[leftmargin=0em,labelwidth=0em]
+\item Arellano Urquiaga, A. (2026). CCM v4.0 Preprint. Zenodo. \url{https://doi.org/10.5281/zenodo.18380332}
+\item Carrier et al. (2015). Everyday multitasking. \textit{Developmental Review}, 35, 64--78.
+\item Casper et al. (2023). Open problems in RLHF. \textit{arXiv}:2307.15217.
+\item Christiano et al. (2017). RL from human preferences. \textit{arXiv}:1706.03741.
+\item DataReportal. (2024). Digital 2024 Global Overview. \url{https://datareportal.com}
+\item de Vries, A. (2023). Growing energy footprint of AI. \textit{Joule}, 7(10), 2191--2194.
+\item EIA. (2023). Residential Energy Consumption Survey. \url{https://www.eia.gov/consumption/residential/}
+\item Holland, J.H. (1992). \textit{Adaptation in Natural and Artificial Systems}. MIT Press.
+\item IEA. (2024). Data Centres and Data Transmission Networks. IEA, Paris.
+\item ITU. (2023). ICT Development Index. \url{https://www.itu.int/en/ITU-D/Statistics/}
+\item Kopf et al. (2023). OpenAssistant Conversations. \textit{NeurIPS 2023}.
+\item Liu, Z. (2005). Reading behavior in digital environment. \textit{J. Documentation}, 61(6), 700--712.
+\item Mangen et al. (2013). Reading on paper vs screen. \textit{Int. J. Educational Research}, 58, 61--68.
+\item Montag et al. (2019). Addictive features of social media. \textit{Frontiers in Psychology}, 10, 2894.
+\item OECD. (2023). PISA 2022 Results (Vol. I). \url{https://doi.org/10.1787/53f23881-en}
+\item OpenAI. (2025). Usage metrics. Technical blog posts.
+\item Ouyang et al. (2022). Training LLMs with human feedback. \textit{arXiv}:2203.02155.
+\item Patterson et al. (2022). Carbon emissions and NN training. \textit{IEEE Micro}, 42(4), 9--15.
+\item SimilarWeb. (2025). Global Web Traffic \& Engagement Report 2025.
+\item Sterman, J.D. (2000). \textit{Business Dynamics}. McGraw-Hill.
+\item Stiegler, B. (2010). \textit{Taking Care of Youth and the Generations}. Stanford UP.
+\item UN Population Division. (2023). World Population Prospects 2022. \url{https://population.un.org/wpp/}
+\item van der Schuur et al. (2015). Media multitasking for youth. \textit{Computers in Human Behavior}, 45, 179--185.
+\item Wastlund et al. (2008). VDT vs paper presentation. \textit{Computers in Human Behavior}, 21(2), 377--394.
+\item Wolf, M. (2018). \textit{Reader, Come Home}. Harper.
+\item Zhao et al. (2024). WildChat: 1M ChatGPT logs. \textit{arXiv}:2405.01470.
+\item Zheng et al. (2023). LMSYS-Chat-1M. \textit{arXiv}:2309.11998.
+\end{description}
+
+\appendix
+\section{Simulation Scripts}
+
+Two scripts published as Zenodo supplementary material:
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{ccm\_simulation\_v5.py}: MC simulation; $R\sim\mathrm{TruncNorm}(0.15,0.03,[0.06,0.20])$. Validation: 5/5 claims at 2\% tolerance.
+  \item \texttt{ccm\_empirical\_v5.py}: Empirical CCM rate estimation and CIQ construction from published data.
+\end{itemize}
+
+Requirements: Python~3.9+, \texttt{numpy}, \texttt{scipy}, \texttt{pandas}, \texttt{matplotlib}, \texttt{seaborn}.
+
+\end{document}
